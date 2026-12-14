@@ -2183,7 +2183,7 @@ nil on radios without charger status
 @retval plugged true while a charger is plugged in (charging or charge
 complete), false otherwise; nil on radios without charger detection
 
-@status current Introduced in 2.11.4 (TT build)
+@status current Introduced in 2.12.6 (TT build)
 */
 static int luaIsCharging(lua_State * L)
 {
@@ -2215,7 +2215,7 @@ static void runToolTimer(lv_timer_t * timer)
     char * base = (char *)getBasename(dir);
     if (base > dir) {
       *(base - 1) = '\0';
-      f_chdir(dir);
+      etxChdir(dir);
     }
     luaExecStandalone(runToolPath);
   }
@@ -2233,7 +2233,7 @@ previous screen is shown again when it exits.
 
 @retval value true if the script was found and will start, false otherwise
 
-@status current Introduced in 2.11.4 (TT build)
+@status current Introduced in 2.12.6 (TT build)
 */
 static int luaRunTool(lua_State * L)
 {
