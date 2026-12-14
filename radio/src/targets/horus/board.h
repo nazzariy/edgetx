@@ -197,8 +197,10 @@ uint32_t pwrPressedDuration();
 // USB Charger
 void usbChargerInit();
 bool usbChargerLed();
-#define USB_CHARGER_DETECT
+#if defined(USB_CHARGER)
+  #define USB_CHARGER_DETECT
 bool usbChargerConnected();
+#endif
 
 #if defined(RADIO_V16)
   uint16_t getSixPosAnalogValue(uint16_t adcValue);
