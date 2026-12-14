@@ -1,0 +1,37 @@
+---
+name: TT build tx16s
+on:
+  push:
+    branches:
+      - 'tt-*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build tx16s
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/edgetx/edgetx-dev:2.11
+      volumes:
+        - ${{ github.workspace }}:/src
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build tx16s
+        env:
+          FLAVOR: tx16s
+          EDGETX_VERSION_SUFFIX: tt
+        run: ./tools/build-gh.sh
+
+      - name: Upload tx16s
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-tx16s-tt
+          path: |
+            fw.json
+            *.bin
+          retention-days: 30
+          if-no-files-found: error
