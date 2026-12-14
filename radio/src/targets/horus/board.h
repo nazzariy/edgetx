@@ -184,8 +184,10 @@ uint32_t pwrPressedDuration();
 // USB Charger
 void usbChargerInit();
 bool usbChargerLed();
-#define USB_CHARGER_DETECT
+#if defined(USB_CHARGER)
+  #define USB_CHARGER_DETECT
 bool usbChargerConnected();
+#endif
 
 // Led driver
 void ledInit();
