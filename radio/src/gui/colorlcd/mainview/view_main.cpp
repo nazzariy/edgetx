@@ -20,6 +20,8 @@
  */
 
 #include "view_main.h"
+#include "layer.h"
+#include "widget.h"
 
 #include "menu_model.h"
 #include "menu_radio.h"
@@ -97,9 +99,58 @@ ViewMain::ViewMain() :
 
   // create last to be on top
   topbar = TopbarFactory::create(this);
+
+  appModeTimer = lv_timer_create(ViewMain::appModeTimerCb, 100, this);
 }
 
-ViewMain::~ViewMain() { _instance = nullptr; }
+ViewMain::~ViewMain()
+{
+  if (appModeTimer) lv_timer_del(appModeTimer);
+  _instance = nullptr;
+}
+
+void ViewMain::appModeTimerCb(lv_timer_t* t)
+{
+  ViewMain* view = (ViewMain*)t->user_data;
+  if (view && !view->deleted()) view->checkAppMode();
+}
+
+void ViewMain::checkAppMode()
+{
+  // a menu, popup or tool is open: resume App mode once it is closed
+  if (Layer::back() != this || widget_select) {
+    appModeHold = false;
+    appModeWidget = nullptr;
+    return;
+  }
+
+  // wait until a swipe between views has settled
+  if (!tile_view || !width() || lv_obj_get_scroll_x(tile_view) % width()) return;
+
+  int view = getCurrentMainView();
+  if (view != appModeView) {
+    appModeView = view;
+    appModeHold = false;
+    appModeWidget = nullptr;
+  }
+  if (!isAppMode(view) || !customScreens[view]) return;
+
+  Widget* widget = customScreens[view]->getWidget(0);
+  if (!widget) return;
+  if (widget != appModeWidget) {
+    appModeWidget = widget;
+    appModeWasFullscreen = false;
+  }
+
+  bool fs = widget->isFullscreen();
+  if (appModeWasFullscreen && !fs) appModeHold = true;  // long RTN
+  appModeWasFullscreen = fs;
+
+  if (!fs && !appModeHold) {
+    widget->setFullscreen(true);
+    appModeWasFullscreen = widget->isFullscreen();
+  }
+}
 
 void ViewMain::addMainView(WidgetsContainer* view, uint32_t viewId)
 {
