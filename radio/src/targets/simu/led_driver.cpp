@@ -27,6 +27,7 @@ bool usbChargerLed() { return true; }
 #if defined(USB_CHARGE_CONTROL)
 void usbChargerEnableCharge(bool enable) {}
 #endif
+bool usbChargerConnected() { return true; }
 void ledRed() {}
 void ledGreen() {}
 void ledBlue() {}

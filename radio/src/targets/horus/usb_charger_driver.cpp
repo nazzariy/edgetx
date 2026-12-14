@@ -35,3 +35,8 @@ bool usbChargerLed()
   if (!gpio_read(USB_USBDet_GPIO)) return 0;
   return !gpio_read(USB_CHARGER_GPIO);
 }
+
+bool usbChargerConnected()
+{
+  return gpio_read(USB_USBDet_GPIO);
+}
