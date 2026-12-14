@@ -2200,6 +2200,59 @@ static int luaIsCharging(lua_State * L)
   return 2;
 }
 
+#if defined(LIBOPENUI)
+// Path of a tool requested by runTool(); started from an LVGL timer so the
+// standalone script is never set up from inside another Lua state.
+static char runToolPath[FF_MAX_LFN + 1];
+
+static void runToolTimer(lv_timer_t * timer)
+{
+  (void)timer;
+  if (StandaloneLuaWindow::instance() == nullptr) {
+    char dir[FF_MAX_LFN + 1];
+    strncpy(dir, runToolPath, sizeof(dir) - 1);
+    dir[sizeof(dir) - 1] = '\0';
+    char * base = (char *)getBasename(dir);
+    if (base > dir) {
+      *(base - 1) = '\0';
+      f_chdir(dir);
+    }
+    luaExecStandalone(runToolPath);
+  }
+  runToolPath[0] = '\0';
+}
+
+/*luadoc
+@function runTool(path)
+
+Start a standalone (Tools) script, the same way as selecting it in the
+Tools menu. The script starts after the current script returns, and the
+previous screen is shown again when it exits.
+
+@param path (string) full path of the script, e.g. "/SCRIPTS/TOOLS/MyTool.lua"
+
+@retval value true if the script was found and will start, false otherwise
+
+@status current Introduced in 2.11.4 (TT build)
+*/
+static int luaRunTool(lua_State * L)
+{
+  const char * path = luaL_checkstring(L, 1);
+  FILINFO info;
+  if (runToolPath[0] || StandaloneLuaWindow::instance() != nullptr ||
+      strlen(path) > FF_MAX_LFN || f_stat(path, &info) != FR_OK) {
+    lua_pushboolean(L, false);
+    return 1;
+  }
+  strncpy(runToolPath, path, FF_MAX_LFN);
+  runToolPath[FF_MAX_LFN] = '\0';
+  lv_timer_t * timer = lv_timer_create(runToolTimer, 0, nullptr);
+  lv_timer_set_repeat_count(timer, 1);
+  lua_pushboolean(L, true);
+  return 1;
+}
+#endif
+
 /*luadoc
 @function loadScript(file [, mode], [,env])
 
@@ -3238,6 +3291,9 @@ LROT_BEGIN(etxlib, NULL, 0)
   LROT_FUNCENTRY( defaultChannel, luaDefaultChannel )
   LROT_FUNCENTRY( getRSSI, luaGetRSSI )
   LROT_FUNCENTRY( isCharging, luaIsCharging )
+#if defined(LIBOPENUI)
+  LROT_FUNCENTRY( runTool, luaRunTool )
+#endif
   LROT_FUNCENTRY( killEvents, luaKillEvents )
   LROT_FUNCENTRY( loadScript, luaLoadScript )
   LROT_FUNCENTRY( getUsage, luaGetUsage )
