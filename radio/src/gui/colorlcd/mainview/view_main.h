@@ -26,6 +26,7 @@
 
 class QuickMenu;
 class TopBar;
+class Widget;
 
 class ViewMain : public NavWindow
 {
@@ -94,6 +95,17 @@ class ViewMain : public NavWindow
   void setEdgeTxButtonVisible(float visible);
 
   void _refreshWidgets();
+
+  // App mode: hand input to the widget without a long press. A long RTN
+  // still returns control to the system until the view changes or a menu
+  // has been opened and closed.
+  lv_timer_t* appModeTimer = nullptr;
+  Widget* appModeWidget = nullptr;
+  int appModeView = -1;
+  bool appModeWasFullscreen = false;
+  bool appModeHold = false;
+  static void appModeTimerCb(lv_timer_t* t);
+  void checkAppMode();
 
 #if defined(HARDWARE_KEYS)
   void doKeyShortcut(event_t event);
