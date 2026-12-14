@@ -153,6 +153,9 @@ void ViewMain::checkAppMode()
     widget->setFullscreen(true);
     appModeWasFullscreen = widget->isFullscreen();
   }
+
+  // keep the EdgeTX button reachable by touch while the widget has input
+  if (appModeWasFullscreen) setEdgeTxButtonVisible(1.0);
 }
 
 void ViewMain::deleteLater(bool detach, bool trash)
