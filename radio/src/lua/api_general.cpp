@@ -2200,7 +2200,7 @@ static int luaIsCharging(lua_State * L)
   return 2;
 }
 
-#if defined(LIBOPENUI)
+#if defined(COLORLCD)
 // Path of a tool requested by runTool(); started from an LVGL timer so the
 // standalone script is never set up from inside another Lua state.
 static char runToolPath[FF_MAX_LFN + 1];
@@ -3291,7 +3291,7 @@ LROT_BEGIN(etxlib, NULL, 0)
   LROT_FUNCENTRY( defaultChannel, luaDefaultChannel )
   LROT_FUNCENTRY( getRSSI, luaGetRSSI )
   LROT_FUNCENTRY( isCharging, luaIsCharging )
-#if defined(LIBOPENUI)
+#if defined(COLORLCD)
   LROT_FUNCENTRY( runTool, luaRunTool )
 #endif
   LROT_FUNCENTRY( killEvents, luaKillEvents )
