@@ -2107,6 +2107,9 @@ Returns the state of the radio's built-in USB charger.
 @retval value true while the internal battery is charging, false otherwise,
 nil on radios without charger status
 
+@retval plugged true while a charger is plugged in (charging or charge
+complete), false otherwise; nil on radios without charger detection
+
 @status current Introduced in 2.11.4 (TT build)
 */
 static int luaIsCharging(lua_State * L)
@@ -2116,7 +2119,12 @@ static int luaIsCharging(lua_State * L)
 #else
   lua_pushnil(L);
 #endif
-  return 1;
+#if defined(USB_CHARGER_DETECT)
+  lua_pushboolean(L, usbChargerConnected());
+#else
+  lua_pushnil(L);
+#endif
+  return 2;
 }
 
 /*luadoc

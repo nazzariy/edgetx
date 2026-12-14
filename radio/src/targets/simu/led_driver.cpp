@@ -24,6 +24,7 @@
 #include "definitions.h"
 
 bool usbChargerLed() { return true; }
+bool usbChargerConnected() { return true; }
 void ledRed() {}
 void ledGreen() {}
 void ledBlue() {}
